@@ -4,6 +4,7 @@
 #include <string>
 #include <optional>
 
+#include "nix/util/configuration.hh"
 #include "nix/util/error.hh"
 #include "nix_api_util.h"
 
@@ -16,6 +17,11 @@ struct nix_c_context
     std::optional<std::string> last_err = {};
     std::optional<nix::ErrorInfo> info = {};
     std::string name = "";
+};
+
+struct nix_abstract_settings
+{
+    nix::AbstractConfig * config;
 };
 
 nix_err nix_context_error(nix_c_context * context);

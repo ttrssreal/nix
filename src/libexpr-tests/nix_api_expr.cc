@@ -665,4 +665,49 @@ TEST_F(nix_api_expr_test, nix_expr_thunk_re_evaluation_after_deployment)
     ASSERT_STREQ("vm-12345", result.c_str());
 }
 
+TEST_F(nix_api_expr_test, nix_eval_state_set_tarball_ttl)
+{
+    auto builder = nix_eval_state_builder_new(ctx, store);
+    assert_ctx_ok();
+
+    nix_abstract_settings * settings = nix_eval_state_builder_get_nix_fetchers_settings(ctx, builder);
+    assert_ctx_ok();
+
+    std::string setting_value;
+    nix_err result = nix_abstract_settings_get(ctx, settings, "tarball-ttl", OBSERVE_STRING(setting_value));
+    ASSERT_EQ(NIX_OK, result);
+    assert_ctx_ok();
+
+    ASSERT_STREQ("3600", setting_value.c_str());
+
+    result = nix_abstract_settings_set(ctx, settings, "tarball-ttl", "0");
+    ASSERT_EQ(NIX_OK, result);
+    assert_ctx_ok();
+
+    result = nix_abstract_settings_get(ctx, settings, "tarball-ttl", OBSERVE_STRING(setting_value));
+    ASSERT_EQ(NIX_OK, result);
+    assert_ctx_ok();
+
+    ASSERT_STREQ("0", setting_value.c_str());
+
+    settings = nix_eval_state_builder_get_nix_fetchers_settings(ctx, builder);
+    assert_ctx_ok();
+
+    std::string fetcher_setting_value;
+    result = nix_abstract_settings_get(ctx, settings, "tarball-ttl", OBSERVE_STRING(fetcher_setting_value));
+    ASSERT_EQ(NIX_OK, result);
+    assert_ctx_ok();
+
+    ASSERT_STREQ("0", fetcher_setting_value.c_str());
+
+    auto state = nix_eval_state_build(ctx, builder);
+    assert_ctx_ok();
+
+    nix_eval_state_builder_free(builder);
+    assert_ctx_ok();
+
+    nix_state_free(state);
+    assert_ctx_ok();
+}
+
 } // namespace nixC

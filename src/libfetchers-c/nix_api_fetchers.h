@@ -25,6 +25,8 @@ nix_fetchers_settings * nix_fetchers_settings_new(nix_c_context * context);
 
 void nix_fetchers_settings_free(nix_fetchers_settings * settings);
 
+nix_abstract_settings * nix_fetchers_settings_to_nix_abstract_settings(nix_c_context * context, nix_fetchers_settings * settings);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

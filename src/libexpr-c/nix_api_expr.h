@@ -229,6 +229,9 @@ nix_err nix_eval_state_builder_load(nix_c_context * context, nix_eval_state_buil
 nix_err nix_eval_state_builder_set_lookup_path(
     nix_c_context * context, nix_eval_state_builder * builder, const char ** lookupPath);
 
+
+nix_abstract_settings * nix_eval_state_builder_get_nix_fetchers_settings(nix_c_context * context, nix_eval_state_builder * builder);
+
 /**
  * @brief Create a new Nix language evaluator state
  * @ingroup libexpr_init

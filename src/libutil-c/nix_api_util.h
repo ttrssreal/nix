@@ -138,6 +138,8 @@ enum nix_verbosity {
 
 typedef enum nix_verbosity nix_verbosity;
 
+typedef struct nix_abstract_settings nix_abstract_settings;
+
 /**
  * @brief This object stores error state.
  * @struct nix_c_context
@@ -235,7 +237,17 @@ nix_err nix_setting_get(nix_c_context * context, const char * key, nix_get_strin
  */
 nix_err nix_setting_set(nix_c_context * context, const char * key, const char * value);
 
-/**
+// nix_abstract_settings
+
+nix_err nix_abstract_settings_get(
+    nix_c_context * context, nix_abstract_settings * settings, const char * key, nix_get_string_callback callback, void * user_data);
+
+nix_err nix_abstract_settings_set(
+    nix_c_context * context, nix_abstract_settings * settings, const char * key, const char * value);
+
+void nix_abstract_settings_free(nix_abstract_settings * settings);
+
+/*
  *  @}
  */
 // todo: nix_plugins_init()

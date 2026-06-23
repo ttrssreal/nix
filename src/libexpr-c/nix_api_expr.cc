@@ -4,6 +4,7 @@
 
 #include "nix/expr/eval.hh"
 #include "nix/expr/eval-gc.hh"
+#include "nix/fetchers/fetch-settings.hh"
 #include "nix/store/globals.hh"
 #include "nix/expr/eval-settings.hh"
 #include "nix/util/ref.hh"
@@ -174,6 +175,18 @@ nix_err nix_eval_state_builder_set_lookup_path(
         builder->lookupPath = nix::LookupPath::parse(lookupPath);
     }
     NIXC_CATCH_ERRS
+}
+
+nix_abstract_settings * nix_eval_state_builder_get_nix_fetchers_settings(nix_c_context * context, nix_eval_state_builder * builder)
+{
+    if (context)
+        context->last_err_code = NIX_OK;
+    try {
+        return new nix_abstract_settings{
+            .config = &builder->fetchSettings,
+        };
+    }
+    NIXC_CATCH_ERRS_NULL
 }
 
 EvalState * nix_eval_state_build(nix_c_context * context, nix_eval_state_builder * builder)

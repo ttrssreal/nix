@@ -1,5 +1,6 @@
 #include "nix_api_fetchers.h"
 #include "nix_api_fetchers_internal.hh"
+#include "nix_api_util.h"
 #include "nix_api_util_internal.h"
 
 extern "C" {
@@ -18,6 +19,17 @@ nix_fetchers_settings * nix_fetchers_settings_new(nix_c_context * context)
 void nix_fetchers_settings_free(nix_fetchers_settings * settings)
 {
     delete settings;
+}
+
+nix_abstract_settings * nix_fetchers_settings_to_nix_abstract_settings(nix_c_context * context, nix_fetchers_settings * settings) {
+    if (context)
+        context->last_err_code = NIX_OK;
+    try {
+        return new nix_abstract_settings{
+            .config = &*settings->settings,
+        };
+    }
+    NIXC_CATCH_ERRS_NULL
 }
 
 } // extern "C"

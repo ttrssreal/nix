@@ -105,6 +105,42 @@ nix_err nix_setting_set(nix_c_context * context, const char * key, const char * 
     }
 }
 
+// nix_abstract_settings
+
+nix_err nix_abstract_settings_get(
+    nix_c_context * context, nix_abstract_settings * settings, const char * key, nix_get_string_callback callback, void * user_data)
+{
+    if (context)
+        context->last_err_code = NIX_OK;
+    try {
+        std::map<std::string, nix::AbstractConfig::SettingInfo> setting_info;
+        settings->config->getSettings(setting_info);
+        if (setting_info.contains(key)) {
+            return call_nix_get_string_callback(setting_info[key].value, callback, user_data);
+        } else {
+            return nix_set_err_msg(context, NIX_ERR_KEY, "Setting not found");
+        }
+    }
+    NIXC_CATCH_ERRS
+}
+
+nix_err nix_abstract_settings_set(
+    nix_c_context * context, nix_abstract_settings * settings, const char * key, const char * value)
+{
+    if (context)
+        context->last_err_code = NIX_OK;
+    if (settings->config->set(key, value))
+        return NIX_OK;
+    else {
+        return nix_set_err_msg(context, NIX_ERR_KEY, "Setting not found");
+    }
+}
+
+void nix_abstract_settings_free(nix_abstract_settings * settings)
+{
+    delete settings;
+}
+
 nix_err nix_libutil_init(nix_c_context * context)
 {
     if (context)
